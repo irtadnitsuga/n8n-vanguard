@@ -1,0 +1,21 @@
+# Ignore system files
+.DS_Store
+
+# Ignore SQLite journal/log files
+*.log
+*.sqlite-journal
+*.db-wal
+*.db-shm
+*.journal
+
+# Ignore sensitive or dynamic runtime data
+binaryData/
+ssh/
+git/
+
+# Logs and crash files
+n8nEventLog*.log
+
+# Custom node packages (optional, unless you want to track them)
+nodes/
+

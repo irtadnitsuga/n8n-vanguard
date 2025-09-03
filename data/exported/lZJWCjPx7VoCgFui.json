@@ -1,0 +1,154 @@
+{
+  "createdAt": "2025-08-28T14:37:06.660Z",
+  "updatedAt": "2025-08-28T14:37:06.660Z",
+  "id": "lZJWCjPx7VoCgFui",
+  "name": "My workflow 2",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "title",
+        "formDescription": "provide me a file",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "data",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dc9806b7-7ead-4f45-91c1-264d911bd94b",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        400
+      ],
+      "webhookId": "5799cf33-bcd4-431a-9f4f-1cd9cfa0715f"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ",",
+          "encoding": "utf-8",
+          "headerRow": true
+        }
+      },
+      "id": "c78b4df3-2eb1-4d71-a69b-81bdd7f59406",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        752,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5f6d0086-e0b1-4523-a8e6-586a5f02bcd9",
+              "leftValue": "={{ $json.amount }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "73b03050-82f8-4c96-a832-f329f5d4b3c9",
+              "leftValue": "={{ $json.price }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "167555b6-2c6f-451f-bf32-97c852b9a4e0",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5752b6bb-ec28-4f34-b948-4bca875205d5",
+      "name": "If all correct",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        []
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "If all correct",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "8a38fb31-989b-4721-a7b5-dd01d1e34598",
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "createdAt": "2025-08-28T14:37:06.675Z",
+      "updatedAt": "2025-08-28T14:37:06.675Z",
+      "role": "workflow:owner",
+      "workflowId": "lZJWCjPx7VoCgFui",
+      "projectId": "85BsC2ZBIZihnAiX",
+      "project": {
+        "createdAt": "2025-07-31T16:36:18.575Z",
+        "updatedAt": "2025-07-31T17:56:31.017Z",
+        "id": "85BsC2ZBIZihnAiX",
+        "name": "Agustin Datri <agustin.datri.dev@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null
+      }
+    }
+  ]
+}

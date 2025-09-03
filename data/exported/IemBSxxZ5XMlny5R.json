@@ -1,0 +1,190 @@
+{
+  "createdAt": "2025-08-05T19:04:41.287Z",
+  "updatedAt": "2025-08-05T19:06:19.000Z",
+  "id": "IemBSxxZ5XMlny5R",
+  "name": "Rubicon Invoice - mcp Error Handling Subflow",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -5000,
+        -600
+      ],
+      "id": "9be3de55-66a8-4bac-81d1-4e87c611b62b",
+      "name": "Error Trigger",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": "={{ $('Mapping data for the Agent').item.json.channelId }}",
+        "text": "An error occurred in the workflow. Please contact support if this persists. Error: {{$json.error.message}}"
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -4800,
+        -600
+      ],
+      "id": "bf035308-082d-478e-8da9-5012c0ddf5ee",
+      "name": "Error Notification",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "create",
+        "tableId": "logs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "event_type",
+              "fieldValue": "error"
+            },
+            {
+              "fieldId": "message",
+              "fieldValue": "={{$json.error.message}}"
+            },
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $('Mapping data for the Agent').item.json.userId }}"
+            },
+            {
+              "fieldId": "channel_id",
+              "fieldValue": "={{ $('Mapping data for the Agent').item.json.channelId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -4800,
+        -700
+      ],
+      "id": "12cc58cb-0064-43b2-aea6-911a08099238",
+      "name": "Log Error to Supabase",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27774f41-7786-4a01-9fb5-ea15e3cf3174",
+              "name": "=message",
+              "value": "={{ $json.text.replaceAll('<@U094W297XKN>','') }}",
+              "type": "string"
+            },
+            {
+              "id": "3291351e-a530-4d77-83c4-2b83b8fe15d9",
+              "name": "sessionId",
+              "value": "={{ $json.user + \".\" + $json.channel }}",
+              "type": "string"
+            },
+            {
+              "id": "165a0e9d-7258-4767-b28b-3946dd3dc2cd",
+              "name": "userId",
+              "value": "={{ $json.user }}",
+              "type": "string"
+            },
+            {
+              "id": "0789123b-5647-4517-99e3-5d96c6860896",
+              "name": "messageId",
+              "value": "={{ $json.ts }}",
+              "type": "string"
+            },
+            {
+              "id": "7d24cff3-9f00-4a96-bd67-dbcf5d4e9b7c",
+              "name": "type",
+              "value": "={{ $if($json.type === 'app_mention','Public','Private') }}",
+              "type": "string"
+            },
+            {
+              "id": "191406f6-01bd-4d95-84b0-73c08cd1ab1b",
+              "name": "username",
+              "value": "={{ $json.user_resolved }}",
+              "type": "string"
+            },
+            {
+              "id": "1a0c3792-230b-468f-882d-1795b0143ec7",
+              "name": "channelId",
+              "value": "={{ $json.channel }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4576,
+        -368
+      ],
+      "id": "ec987b45-b82c-4121-a333-2de2e529fbfd",
+      "name": "Mapping data for the Agent"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Error Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Notification": {
+      "main": [
+        [
+          {
+            "node": "Log Error to Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": null,
+  "versionId": "637d7648-1744-4c97-9f54-4789db2507f4",
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "createdAt": "2025-08-05T19:04:41.374Z",
+      "updatedAt": "2025-08-05T19:04:41.374Z",
+      "role": "workflow:owner",
+      "workflowId": "IemBSxxZ5XMlny5R",
+      "projectId": "85BsC2ZBIZihnAiX",
+      "project": {
+        "createdAt": "2025-07-31T16:36:18.575Z",
+        "updatedAt": "2025-07-31T17:56:31.017Z",
+        "id": "85BsC2ZBIZihnAiX",
+        "name": "Agustin Datri <agustin.datri.dev@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+{
+  "createdAt": "2025-08-05T18:44:52.703Z",
+  "updatedAt": "2025-08-05T18:48:27.000Z",
+  "id": "66J1wrk3y9Dqed0b",
+  "name": "RAG Chatbot for GitHub API Docs (OpenAI + Pinecone)",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Fetch OpenAPI Spec",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        100,
+        100
+      ],
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/github/rest-api-description/refs/heads/main/descriptions/api.github.com/api.github.com.json",
+        "method": "GET"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Load Data",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        300,
+        100
+      ],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "allInputData"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Split Text",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        500,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4",
+      "name": "Generate Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1,
+      "position": [
+        700,
+        100
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small"
+      }
+    },
+    {
+      "id": "5",
+      "name": "Pinecone Vector Store (Insert)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [
+        900,
+        100
+      ],
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": "YOUR_INDEX_NAME"
+      }
+    },
+    {
+      "id": "6",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1,
+      "position": [
+        300,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        500,
+        400
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "You are a helpful assistant providing information about the GitHub API and how to use it based on the OpenAPI V3 specifications."
+      }
+    },
+    {
+      "id": "9",
+      "name": "Vector Store Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        700,
+        400
+      ],
+      "parameters": {
+        "topK": 4,
+        "description": "Use this tool to get information about the GitHub API. This database contains OpenAPI v3 specifications.",
+        "name": "GitHub API Docs"
+      }
+    },
+    {
+      "id": "10",
+      "name": "Pinecone Vector Store (Retrieve)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [
+        900,
+        400
+      ],
+      "parameters": {
+        "pineconeIndex": "YOUR_INDEX_NAME"
+      }
+    },
+    {
+      "id": "11",
+      "name": "Generate Query Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        400
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small"
+      }
+    },
+    {
+      "id": "12",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        400
+      ],
+      "parameters": {
+        "model": "gpt-4o-mini"
+      }
+    }
+  ],
+  "connections": {
+    "Fetch OpenAPI Spec": {
+      "main": [
+        [
+          {
+            "node": "Load Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Data": {
+      "main": [
+        [
+          {
+            "node": "Split Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Text": {
+      "main": [
+        [
+          {
+            "node": "Generate Embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Embeddings": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store (Insert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Simple Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Vector Store Tool",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Tool": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store (Retrieve)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store (Retrieve)": {
+      "main": [
+        [
+          {
+            "node": "Generate Query Embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Query Embeddings": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Chat Model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": null,
+  "versionId": "d7da8674-2a79-46b4-be8a-4edc2a4081e6",
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "createdAt": "2025-08-05T18:44:52.745Z",
+      "updatedAt": "2025-08-05T18:44:52.745Z",
+      "role": "workflow:owner",
+      "workflowId": "66J1wrk3y9Dqed0b",
+      "projectId": "85BsC2ZBIZihnAiX",
+      "project": {
+        "createdAt": "2025-07-31T16:36:18.575Z",
+        "updatedAt": "2025-07-31T17:56:31.017Z",
+        "id": "85BsC2ZBIZihnAiX",
+        "name": "Agustin Datri <agustin.datri.dev@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null
+      }
+    }
+  ]
+}

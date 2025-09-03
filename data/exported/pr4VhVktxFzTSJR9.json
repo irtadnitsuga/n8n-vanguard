@@ -1,0 +1,191 @@
+{
+  "createdAt": "2025-08-01T17:04:34.870Z",
+  "updatedAt": "2025-08-05T18:34:05.000Z",
+  "id": "pr4VhVktxFzTSJR9",
+  "name": "My workflow",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "ec7dbbf8-9836-486a-95b6-7daa8174672b",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -16
+      ],
+      "webhookId": "d632abbf-632a-4c71-8781-54ddf827f079",
+      "credentials": {
+        "telegramApi": {
+          "id": "DrlBjfXoJFdOSyxW",
+          "name": "BoostedMlAutomationBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "name",
+              "value": "={{ $json.message.from.first_name || 'Paciente' }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f1f84054-0880-4081-8f10-78b035cd588b",
+      "name": "Set Variables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $node[\"Groq - Excusa IA\"].json.choices[0].message.content }}",
+        "additionalFields": {}
+      },
+      "id": "614ab5e5-4a2d-41ad-9cd1-3ca34a4da5c1",
+      "name": "Enviar Mensaje",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -16
+      ],
+      "webhookId": "c1f98f98-1df5-425f-be4f-65322569eb1d",
+      "credentials": {
+        "telegramApi": {
+          "id": "DrlBjfXoJFdOSyxW",
+          "name": "BoostedMlAutomationBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        176,
+        -16
+      ],
+      "id": "1b02a067-53b0-4f20-ba12-c20553ec2c92",
+      "name": "Groq - Excusa IA1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        192
+      ],
+      "id": "b5e765cd-dd1a-4a6f-b2ed-4d3351da1b85",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "g38H5npz6ChdqblS",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Variables": {
+      "main": [
+        [
+          {
+            "node": "Groq - Excusa IA1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq - Excusa IA1": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Groq - Excusa IA1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "9ad7dc7a-9779-448a-a983-0ccef1edf546",
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "createdAt": "2025-08-01T17:04:34.878Z",
+      "updatedAt": "2025-08-01T17:04:34.878Z",
+      "role": "workflow:owner",
+      "workflowId": "pr4VhVktxFzTSJR9",
+      "projectId": "85BsC2ZBIZihnAiX",
+      "project": {
+        "createdAt": "2025-07-31T16:36:18.575Z",
+        "updatedAt": "2025-07-31T17:56:31.017Z",
+        "id": "85BsC2ZBIZihnAiX",
+        "name": "Agustin Datri <agustin.datri.dev@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null
+      }
+    }
+  ]
+}

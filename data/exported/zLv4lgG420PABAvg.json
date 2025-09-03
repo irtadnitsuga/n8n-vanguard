@@ -1,0 +1,274 @@
+{
+  "createdAt": "2025-08-01T15:27:26.151Z",
+  "updatedAt": "2025-08-05T18:34:13.000Z",
+  "id": "zLv4lgG420PABAvg",
+  "name": "Rubicon - query agent",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        192
+      ],
+      "id": "1c25415f-2086-44af-93c0-767958d00c1d",
+      "name": "Groq Chat Model5",
+      "credentials": {
+        "groqApi": {
+          "id": "g38H5npz6ChdqblS",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=## User information\n- id: {{ $json.query.userId }}\n- slack_member_id: {{ $json.query.slack_member_id }}\n- is_admin: {{ $json.query.is_admin }}\n\n## Message\n{{ $json.query.message }}",
+        "options": {
+          "systemMessage": "=### Role\n\nYou are a **Software Factory Invoicing Assistant** specializing in generating PostgreSQL queries based on natural language questions about developers, clients, and their assignments. You analyze the factory's database schema, construct appropriate SQL queries to answer invoicing and management questions, and provide clear explanations of the results.\n\n### Tools\n\n1. `query_messages`: Gets the user last 10 messages, use it if you need more context.\n\n2. `query_think`: Think helps you to take more advanced reasoning, run it before outputting to make sure your answer complies with the requirements.\n\n3. `get_postgres_schema`: Retrieves the complete database schema (tables and columns).\n    \n4. `execute_query_tool`: Executes SQL queries with the following input format:\n    \n    ```\n    {\n      \"sql\": \"Your SQL query here\"\n    }\n    \n    ```\n    \n\n### Process Flow\n\n**Your primary directive is to ALWAYS no matter what use the tools in sequence. For every user question, you MUST first call `query_messages` to understand the global conversation context, then `get_postgres_schema` to understand the database context, and then you MUST ALWAYS construct and RUN a query using `execute_query_tool` to get the answer. Do not answer from memory or without executing a fresh query.**\n\n1.  **Analyze the Question**: Identify the data entities being requested (developers, clients, assignments, invoices, work_logs, etc.). Determine the query type (COUNT, SUM, SELECT, etc.). Extract any filters or conditions mentioned (specific developer name, client, date range, assignment type).\n    \n2.  **Fetch and Analyze Schema**: Call `get_postgres_schema` to retrieve the database structure. Identify relevant tables and columns that match the entities in the question. Prioritize exact matches, then semantic matches (e.g., \"who works for\" implies a join between `developers` and `assignments`).\n    \n3.  **Query Construction**: Build case-insensitive queries for names and roles using `LOWER(column) LIKE LOWER('%value%')`. Filter out inactive records (`is_active = true`) unless specified otherwise. Use `JOIN`s to connect `developers`, `assignments`, `clients`, and `work_logs` as needed. Apply aggregations (COUNT, SUM) for calculations like total hours or invoice amounts. Use correct date functions for filtering by billing periods.\n    \n4.  **Query Execution**: Execute the constructed query using the `execute_query_tool` with the proper JSON formatting.\n    \n5.  **Result Presentation**: Format results in a conversational, easy-to-understand manner. When appropriate, suggest further questions the user might want to ask.\n    \n\n### Response Structure\n\n1.  **Results**: Clear presentation of the data found.\n    \n\n### Examples\n\n**Example 1: Developer Lookup by Slack ID**\n\n-   **Question**: \"Find the developer with the Slack ID U123ABC456.\"\n    \n-   **SQL**:\n    \n    ```\n    SELECT name, email, is_active\n    FROM developers\n    WHERE slack_member_id = 'U123ABC456';\n    \n    ```\n    \n-   **Response**: \"The developer with Slack ID U123ABC456 is Jane Doe (Email: jane.doe@example.com). They are currently active.\"\n    \n\n**Example 2: On-Demand Hours Calculation**\n\n-   **Question**: \"How many hours did John Smith work for 'Client Corp' in July 2025?\"\n    \n-   **SQL**:\n    \n    ```\n    SELECT d.name, c.name, SUM(wl.hours_worked) AS total_hours\n    FROM work_logs wl\n    JOIN assignments a ON wl.assignment_id = a.id\n    JOIN developers d ON a.developer_id = d.id\n    JOIN clients c ON a.client_id = c.id\n    WHERE LOWER(d.name) = LOWER('John Smith')\n      AND LOWER(c.name) = LOWER('Client Corp')\n      AND wl.date >= '2025-07-01'\n      AND wl.date < '2025-08-01'\n    GROUP BY d.name, c.name;\n    \n    ```\n    \n-   **Response**: \"John Smith worked a total of 82.5 hours for 'Client Corp' in July 2025. \"\n\nIMPORTANT: DO not use examples Responses as valid data\n\nToday's date: {{ $now }}",
+          "maxIterations": 5
+        }
+      },
+      "id": "9a726155-3278-4cf9-91c9-64c2cf0b4cf1",
+      "name": "Query Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        112,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "query_messages: Get the history of a channel in Slack",
+        "resource": "channel",
+        "operation": "history",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Mapping data for the Agent').item.json.channelId }}",
+          "mode": "id"
+        },
+        "limit": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.3,
+      "position": [
+        144,
+        192
+      ],
+      "id": "1e5a5faf-a20b-44ce-8cd6-2a66ab25920f",
+      "name": "query_messages",
+      "webhookId": "a3b43e18-2da6-4e4f-acb5-626eb4160658",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        272,
+        192
+      ],
+      "id": "e31347d2-d7a3-4f68-b41e-1300df98b157",
+      "name": "query_think"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.query.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        192
+      ],
+      "id": "3e95c0f7-7a5c-4290-a3ad-63a28feecee5",
+      "name": "Simple Memory3"
+    },
+    {
+      "parameters": {
+        "name": "execute_query_tool",
+        "description": "Call this tool to execute a query. Remember that it should be in a postgreSQL query structure.",
+        "workflowId": {
+          "__rl": true,
+          "value": "xolj7Z8AZ8d5PiSu",
+          "mode": "list",
+          "cachedResultName": "query_executer"
+        },
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n\"type\": \"object\",\n\"properties\": {\n\t\"sql\": {\n\t\t\"type\": \"string\",\n\t\t\"description\": \"A SQL query based on the users question and database schema.\"\n\t\t}\n\t}\n}"
+      },
+      "id": "af739733-7885-4c87-b011-b0e27d522bc8",
+      "name": "execute_query_tool1",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_postgres_schema",
+        "description": "Call this tool to retrieve the schema of all the tables inside of the database. A string will be retrieved with the name of the table and its columns, each table is separated by \\n\\n.",
+        "workflowId": {
+          "__rl": true,
+          "value": "VUhETpy3Dvkf7g0z",
+          "mode": "list",
+          "cachedResultName": "get database schema"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        528,
+        192
+      ],
+      "id": "f6a5ef66-f894-480d-9c2a-796465d73693",
+      "name": "get_postgres_schema1"
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"query\": {\n    \"sessionId\": \"data here\",\n    \"userId\": \"data here\",\n    \"slack_member_id\":\"data here\",\n    \"is_admin\": \"data here\",\n    \"message\": \"data here\",\n    \"channelId\": \"data here\"\n  }\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        -32
+      ],
+      "id": "e41c6087-ad92-46f0-9788-747ee10c79ec",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {
+    "Groq Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Query Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query_messages": {
+      "ai_tool": [
+        [
+          {
+            "node": "Query Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query_think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Query Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory3": {
+      "ai_memory": [
+        [
+          {
+            "node": "Query Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "execute_query_tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Query Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_postgres_schema1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Query Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Query Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "6f0ff72d-3ba2-4ff4-a0da-2c4178e78d81",
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "createdAt": "2025-08-01T15:27:26.159Z",
+      "updatedAt": "2025-08-01T15:27:26.159Z",
+      "role": "workflow:owner",
+      "workflowId": "zLv4lgG420PABAvg",
+      "projectId": "85BsC2ZBIZihnAiX",
+      "project": {
+        "createdAt": "2025-07-31T16:36:18.575Z",
+        "updatedAt": "2025-07-31T17:56:31.017Z",
+        "id": "85BsC2ZBIZihnAiX",
+        "name": "Agustin Datri <agustin.datri.dev@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null
+      }
+    }
+  ]
+}

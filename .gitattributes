@@ -1,0 +1,3 @@
+database.sqlite binary diff=default
+*.json diff
+

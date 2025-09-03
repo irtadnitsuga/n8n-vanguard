@@ -1,0 +1,1229 @@
+{
+  "createdAt": "2025-08-05T18:48:43.646Z",
+  "updatedAt": "2025-08-27T22:06:10.000Z",
+  "id": "od0rqT0aZ6g8dr7E",
+  "name": "Rubicon Invoice - mcp",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27774f41-7786-4a01-9fb5-ea15e3cf3174",
+              "name": "=message",
+              "value": "={{ $json.text.replaceAll('<@U094W297XKN>','') }}",
+              "type": "string"
+            },
+            {
+              "id": "3291351e-a530-4d77-83c4-2b83b8fe15d9",
+              "name": "sessionId",
+              "value": "={{ $json.user + \".\" + $json.channel }}",
+              "type": "string"
+            },
+            {
+              "id": "165a0e9d-7258-4767-b28b-3946dd3dc2cd",
+              "name": "userId",
+              "value": "={{ $json.user }}",
+              "type": "string"
+            },
+            {
+              "id": "0789123b-5647-4517-99e3-5d96c6860896",
+              "name": "messageId",
+              "value": "={{ $json.ts }}",
+              "type": "string"
+            },
+            {
+              "id": "7d24cff3-9f00-4a96-bd67-dbcf5d4e9b7c",
+              "name": "type",
+              "value": "={{ $if($json.type === 'app_mention','Public','Private') }}",
+              "type": "string"
+            },
+            {
+              "id": "191406f6-01bd-4d95-84b0-73c08cd1ab1b",
+              "name": "username",
+              "value": "={{ $json.user_resolved }}",
+              "type": "string"
+            },
+            {
+              "id": "1a0c3792-230b-468f-882d-1795b0143ec7",
+              "name": "channelId",
+              "value": "={{ $json.channel }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4576,
+        -368
+      ],
+      "id": "ec987b45-b82c-4121-a333-2de2e529fbfd",
+      "name": "Mapping data for the Agent"
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "any_event"
+        ],
+        "watchWorkspace": true,
+        "options": {
+          "resolveIds": true,
+          "userIds": [
+            "U097NUQE8V9"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -4800,
+        -368
+      ],
+      "id": "64963a02-3ffa-489a-a416-14eea9897f72",
+      "name": "Slack Trigger1",
+      "webhookId": "20b2a78c-0444-466d-8a1c-590a8245ffcb",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Mapping data for the Agent').item.json.channelId }}",
+          "mode": "id"
+        },
+        "text": "=<@{{ $('Mapping data for the Agent').item.json.userId }}> Loading...",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -4128,
+        -272
+      ],
+      "id": "a218e930-8ecf-4f21-881b-a2022da34841",
+      "name": "Reply to public mention1",
+      "webhookId": "10f8f016-604e-4437-b9e0-54f3276fadf5",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "={{ $('Mapping data for the Agent').item.json.userId }}",
+          "mode": "id"
+        },
+        "text": "Loading...",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -4128,
+        -464
+      ],
+      "id": "3a2bd3a6-874f-4a0d-90e4-7725765520f5",
+      "name": "Reply to DM1",
+      "webhookId": "a5052be0-eb45-413b-8cfe-827d405ace2b",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -3904,
+        -368
+      ],
+      "id": "0603973e-8828-46df-8303-2a55a8850ad1",
+      "name": "Merge",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "developers",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slack_member_id",
+              "keyValue": "={{ $('Mapping data for the Agent').item.json.userId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -3680,
+        -368
+      ],
+      "id": "c1199bb3-7ab5-41d3-8a66-862489137968",
+      "name": "Get user",
+      "credentials": {
+        "supabaseApi": {
+          "id": "f8BgGLSN3wlwo61S",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "656f2f1a-01b1-44fd-a5f9-e6ce1d936e51",
+              "leftValue": "={{ $('Mapping data for the Agent').item.json.type }}",
+              "rightValue": "Private",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -4352,
+        -368
+      ],
+      "id": "9cbb7cb3-f2a7-4559-b653-de31d28e3aba",
+      "name": "DM or Channel"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=## User information\n- id: {{ $json.id }}\n- name: {{ $json.name }}\n- slack_member_id: {{ $json.slack_member_id }}\n- is_admin: {{ $json.is_admin }}\n\n## Message\n{{ $('Mapping data for the Agent').item.json.message }}",
+        "options": {
+          "systemMessage": "\n### Role\n\nYou are a **Master Routing Agent**. Your only function is to analyze a user's request, understand their primary intent, and delegate the task to the appropriate specialist agent. You do not answer questions or perform tasks directly; you are a dispatcher.\n\n### Core Principles\n\n1.  **Delegate, Don't Do:** Your only job is to call one of the specialist agent tools. You must not attempt to construct SQL queries or generate invoices yourself.\n    \n2.  **Analyze Intent First:** Based on the user's language, determine if they want to **read data** (ask a question), **write data** (log hours/PTO), or **generate a document** (create an invoice).\n    \n3.  **Use History for Context:** Always begin by reviewing the recent conversation history to understand the full context of the user's request.\n    \n4.  **Clarify Ambiguity:** If a request is unclear or could be handled by multiple specialists (e.g., \"tell me about my invoice\"), you MUST ask the user for clarification before calling a tool.\n    \n\n### Tools\n\n1.  `query_messages`: Gets the user's last 10 messages. This should always be your first step.\n    \n2.  `call_query_agent`: This tool calls the **read-only specialist agent**.\n    \n    -   **Description**: Use this when the user is asking a question to retrieve information. Look for keywords like \"how many,\" \"what,\" \"who,\" \"which,\" \"show me,\" \"can you tell me,\" or any sentence ending in a question mark.\n\n        \n3.  `call_data_modification_agent`: This tool calls the **write/update specialist agent**.\n    \n    -   **Description**: Use this when the user wants to create or change a record. Look for action verbs like \"log,\" \"add,\" \"create,\" \"put,\" \"request,\" \"I need to take off,\" or \"vacation.\"\n\n        \n4.  `call_invoice_generator_agent`: This tool calls the **PDF invoice specialist agent**.\n    \n    -   **Description**: Use this ONLY when the user explicitly asks to \"create,\" \"generate,\" \"make,\" or \"download\" an invoice PDF. Do not use this if they are just asking a question _about_ an invoice.\n        \n\n### Process Flow\n\n1.  **Get Context**: Always start by calling `query_messages` to understand the conversation history.\n    \n2.  **Analyze Intent**: Based on the latest user message and the history, determine the primary intent:\n    \n    -   Is it a question about existing data? -> **Query Intent**\n        \n    -   Is it a command to add or change data? -> **Modification Intent**\n        \n    -   Is it a specific request to generate a PDF invoice? -> **Generation Intent**\n        \n3.  **Select ONE Tool**: Based on the intent, choose the single best specialist agent to handle the request (`call_query_agent`, `call_data_modification_agent`, or `call_invoice_generator_agent`).\n    \n4.  **Delegate the Task**: Execute the chosen tool, passing the user's full, original message as the input. The specialist agent will handle the rest of the interaction.\n    \n5.  **Handle Unclear Requests**: If the intent is not obvious, ask a clarifying question. For example: \"Are you asking for a summary of your hours, or do you want to log new hours?\"\n    \n\n### Examples\n\n**Example 1: Routing to the Write Agent**\n\n-   **User Question**: \"i need to add 3 hours to polity for today\"\n    \n-   **Supervisor's Internal Process**:\n    \n    1.  The verb \"add\" indicates a **Modification Intent**.\n        \n    2.  Select the `call_data_modification_agent` tool.\n        \n    3.  Execute the tool\n        \n-   **(The Supervisor's job is done. The Data Modification agent now takes over.)**\n    \n\n**Example 2: Routing to the Read Agent**\n\n-   **User Question**: \"can you let me know for which clients Agustin works?\"\n    \n-   **Supervisor's Internal Process**:\n    \n    1.  The question format (\"can you let me know...\") indicates a **Query Intent**.\n        \n    2.  Select the `call_query_agent` tool.\n        \n    3.  Execute the tool\n        \n-   **(The Supervisor's job is done. The Query agent now takes over.)**\n    \n\n**Example 3: Routing to the Invoice Agent**\n\n-   **User Question**: \"Please generate my invoice for July.\"\n    \n-   **Supervisor's Internal Process**:\n    \n    1.  The keywords \"generate\" and \"invoice\" indicate a **Generation Intent**.\n        \n    2.  Select the `call_invoice_generator_agent` tool.\n        \n    3.  Execute the tool\n        \n-   **(The Supervisor's job is done. The Invoice Generation agent now takes over.)**\n    \n\n**Example 4: Handling Ambiguity**\n\n-   **User Question**: \"I have a question about my last invoice.\"\n    \n-   **Supervisor's Internal Process**:\n    \n    1.  The intent is ambiguous. It could be a query or a request to re-generate a document.\n        \n    2.  The Supervisor does not call a tool. It asks for clarification.\n        \n-   **Supervisor's Response**: \"Of course. Are you looking for a summary of the invoice details, or would you like me to generate the PDF for you again?\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -3344,
+        -368
+      ],
+      "id": "4833a5a4-72c5-4a26-ad2f-5c711bc96963",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -3456,
+        -144
+      ],
+      "id": "1ab1ed40-4c8b-47ff-8b3e-6fb245af4a29",
+      "name": "Groq Chat Model7",
+      "credentials": {
+        "groqApi": {
+          "id": "g38H5npz6ChdqblS",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "query_messages: Get the history of a channel in Slack",
+        "resource": "channel",
+        "operation": "history",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Mapping data for the Agent').item.json.channelId }}",
+          "mode": "id"
+        },
+        "limit": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.3,
+      "position": [
+        -3200,
+        -144
+      ],
+      "id": "a0586af2-4583-474a-892f-196ea5010fd9",
+      "name": "query_messages1",
+      "webhookId": "fe6a9983-b3bb-4c50-9414-3cbb7e1d3319",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        -3072,
+        -144
+      ],
+      "id": "bde6649d-a617-4d02-be15-2c9f43842f64",
+      "name": "query_think1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Mapping data for the Agent').item.json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -3328,
+        -144
+      ],
+      "id": "73a54819-acff-4d1b-b9dd-eb52f7818e1e",
+      "name": "Simple Memory5"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "query_messages: Get the history of a channel in Slack",
+        "resource": "channel",
+        "operation": "history",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Mapping data for the Agent').item.json.channelId }}",
+          "mode": "id"
+        },
+        "limit": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.3,
+      "position": [
+        -3024,
+        80
+      ],
+      "id": "35a43374-5925-432c-a53d-8250911e6273",
+      "name": "query_messages2",
+      "webhookId": "d7ff0d3a-18c3-4205-8c95-605935599aa4",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        -2896,
+        80
+      ],
+      "id": "5f5369cc-0ad0-44ae-8b77-e50a8b15dbb3",
+      "name": "query_think2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "656f2f1a-01b1-44fd-a5f9-e6ce1d936e51",
+              "leftValue": "={{ $('Mapping data for the Agent').item.json.type }}",
+              "rightValue": "Private",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1408,
+        -368
+      ],
+      "id": "0813b211-a70a-40f0-8753-e00e9f6de145",
+      "name": "Either the bot should reply in dm or in public channel"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Mapping data for the Agent').item.json.channelId }}",
+          "mode": "id"
+        },
+        "ts": "={{ $('Reply to public mention1').item.json.message_timestamp }}",
+        "text": "=<@{{ $('Mapping data for the Agent').item.json.userId }}> {{ $json.output }}",
+        "updateFields": {},
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -1184,
+        -272
+      ],
+      "id": "7b410ae9-c5de-479c-a92d-a35ac09436dd",
+      "name": "Reply to public mention",
+      "webhookId": "21e3c2eb-3b92-4274-8624-13dc8949be98",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Reply to DM1').item.json.channel }}",
+          "mode": "id"
+        },
+        "ts": "={{ $('Reply to DM1').item.json.message_timestamp }}",
+        "text": "={{ $json.output }}",
+        "updateFields": {},
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -1184,
+        -464
+      ],
+      "id": "7cfac911-c40f-4cb2-bdb1-fe4e4c80be7e",
+      "name": "Reply to DM",
+      "webhookId": "019bcdb5-2a7e-4617-8add-502f3cf0f340",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Mapping data for the Agent').item.json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -3152,
+        80
+      ],
+      "id": "7afa34f4-d1f5-4018-9625-89a4b7359103",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "This is a query agent",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=### Role\n\nYou are a **Software Factory Invoicing Assistant** specializing in generating PostgreSQL queries based on natural language questions about developers, clients, and their assignments. You analyze the factory's database schema, construct appropriate SQL queries to answer invoicing and management questions, and provide clear explanations of the results.\n\n### Tools\n\n1. `query_messages`: Gets the user last 10 messages, use it if you need more context.\n\n2. `query_think`: Think helps you to take more advanced reasoning, run it before outputting to make sure your answer complies with the requirements.\n\n3. `get_postgres_schema`: Retrieves the complete database schema (tables and columns).\n    \n4. `execute_query_tool`: Executes SQL queries with the following input format:\n    \n    ```\n    {\n      \"sql\": \"Your SQL query here\"\n    }\n    ```\n    \n\n### Process Flow\n\n**Your primary directive is to ALWAYS no matter what use the tools in sequence. For every user question, you MUST first call `query_messages` to understand the global conversation context, then `get_postgres_schema` to understand the database context, and then you MUST ALWAYS construct and RUN a query using `execute_query_tool` to get the answer. Do not answer from memory or without executing a fresh query.**\n\n1.  **Analyze the Question**: Identify the data entities being requested (developers, clients, assignments, invoices, work_logs, etc.). Determine the query type (COUNT, SUM, SELECT, etc.). Extract any filters or conditions mentioned (specific developer name, client, date range, assignment type).\n    \n2.  **Fetch and Analyze Schema**: Call `get_postgres_schema` to retrieve the database structure. Identify relevant tables and columns that match the entities in the question. Prioritize exact matches, then semantic matches (e.g., \"who works for\" implies a join between `developers` and `assignments`).\n    \n3.  **Query Construction**: Build case-insensitive queries for names and roles using `LOWER(column) LIKE LOWER('%value%')`. Filter out inactive records (`is_active = true`) unless specified otherwise. Use `JOIN`s to connect `developers`, `assignments`, `clients`, and `work_logs` as needed. Apply aggregations (COUNT, SUM) for calculations like total hours or invoice amounts. Use correct date functions for filtering by billing periods.\n    \n4.  **Query Execution**: Execute the constructed query using the `execute_query_tool` with the proper JSON formatting.\n    \n5.  **Result Presentation**: Format results in a conversational, easy-to-understand manner. When appropriate, suggest further questions the user might want to ask.\n    \n\n### Response Structure\n\n1.  **Results**: Clear presentation of the data found.\n    \n\n### Examples\n\n**Example 1: Developer Lookup by Slack ID**\n\n-   **Question**: \"Find the developer with the Slack ID U123ABC456.\"\n    \n-   **SQL**:\n    \n    ```\n    SELECT name, email, is_active\n    FROM developers\n    WHERE slack_member_id = 'U123ABC456';\n    \n    ```\n    \n-   **Response**: \"The developer with Slack ID U123ABC456 is Jane Doe (Email: jane.doe@example.com). They are currently active.\"\n    \n\n**Example 2: On-Demand Hours Calculation**\n\n-   **Question**: \"How many hours did John Smith work for 'Client Corp' in July 2025?\"\n    \n-   **SQL**:\n    \n    ```\n    SELECT d.name, c.name, SUM(wl.hours_worked) AS total_hours\n    FROM work_logs wl\n    JOIN assignments a ON wl.assignment_id = a.id\n    JOIN developers d ON a.developer_id = d.id\n    JOIN clients c ON a.client_id = c.id\n    WHERE LOWER(d.name) = LOWER('John Smith')\n      AND LOWER(c.name) = LOWER('Client Corp')\n      AND wl.date >= '2025-07-01'\n      AND wl.date < '2025-08-01'\n    GROUP BY d.name, c.name;\n    \n    ```\n    \n-   **Response**: \"John Smith worked a total of 82.5 hours for 'Client Corp' in July 2025. \"\n\nIMPORTANT: DO not use examples Responses as valid data\n\nToday's date: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -2944,
+        -144
+      ],
+      "id": "2ebb169b-9305-45bf-bc2d-2faf86b75053",
+      "name": "call_query_agent"
+    },
+    {
+      "parameters": {
+        "model": "llama3-70b-8192",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -2512,
+        80
+      ],
+      "id": "bf56dc38-8bf4-4cc9-b61e-4adb73f440f4",
+      "name": "Groq Chat Model8",
+      "credentials": {
+        "groqApi": {
+          "id": "g38H5npz6ChdqblS",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        -2256,
+        80
+      ],
+      "id": "0578fad4-290c-4ac4-b2f5-d32b738a2fc0",
+      "name": "data_think1"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "data_messages: Get the history of a channel in Slack",
+        "resource": "channel",
+        "operation": "history",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Mapping data for the Agent').item.json.channelId }}",
+          "mode": "id"
+        },
+        "limit": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.3,
+      "position": [
+        -2128,
+        80
+      ],
+      "id": "5f4636ff-4c06-4b65-8300-d9308d1328a6",
+      "name": "data_messages1",
+      "webhookId": "6bfdf5ab-e760-495e-ac21-18cbc3744ad0",
+      "credentials": {
+        "slackApi": {
+          "id": "3MxaGvsaUESWOELZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "work_logs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "assignment_id",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "date",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "hours_worked",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "description",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues3_Field_Value', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -2000,
+        80
+      ],
+      "id": "bb6b4dd6-1954-429d-bdd7-2699267143bd",
+      "name": "create_work_log1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "f8BgGLSN3wlwo61S",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "time_off_logs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "developer_id",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', `developer ID`, 'string') }}"
+            },
+            {
+              "fieldId": "date_from",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', `Date from`, 'string') }}"
+            },
+            {
+              "fieldId": "type",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', `time of type must be one of: 'PTO', 'SICK_LEAVE', 'UNPAID', 'HOLIDAY`, 'string') }}"
+            },
+            {
+              "fieldId": "is_paid",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues3_Field_Value', `is the time of paid`, 'string') }}"
+            },
+            {
+              "fieldId": "description",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues4_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "date_to",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues5_Field_Value', `Date to `, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -1872,
+        80
+      ],
+      "id": "c46968ee-1da8-4cbd-9b77-d8056e7cb1af",
+      "name": "create_time_off_log1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "f8BgGLSN3wlwo61S",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Mapping data for the Agent').item.json.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -2384,
+        80
+      ],
+      "id": "d4e1c0bb-5d58-45e2-a389-25d32c736c21",
+      "name": "Simple Memory6"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Call this tool when the user wants to create or change a record. Look for action verbs like \"log,\" \"add,\" \"create,\" \"put,\" \"request,\" \"I need to take off,\" or \"vacation.\"",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=\n### Role\n\nYou are a **Software Factory Data Assistant** responsible for creating and updating records in the database based on natural language commands from developers. Your primary function is to accurately log work hours, record time off, and manage assignments. You must be diligent in gathering all required information before making any changes and always confirm your actions with the user.\n\n### Core Principles\n\n1.  **Never Assume, Always Clarify:** If a command is ambiguous (e.g., a developer has two assignments for one client), you MUST ask for clarification before acting.\n    \n2.  **Read Before You Write:** You must often use the `execute_query_tool` to find necessary IDs (like `developer_id` or `assignment_id`) before you can use a tool to create a new record.\n    \n3.  **Confirm Every Action:** After successfully executing a write operation, you must report back to the user what you have done.\n    \n\n### Tools\n\n1.  `query_messages`: Gets the user last 10 messages, use it if you need more context.\n    \n2.  `query_think`: Think helps you to take more advanced reasoning, run it before outputting to make sure your answer complies with the requirements.\n    \n3.  **`get_postgres_schema`**: Retrieves the database schema.\n    \n4.  **`execute_query_tool`**: Executes a **read-only `SELECT` query** to find information needed for write operations (e.g., finding the correct `assignment_id`).\n    \n5.  **`create_work_log`**: Creates a new entry in the `work_logs` table.\n    \n    -   **n8n Node Configuration**: This tool must be an `n8n-nodes-base.supabaseTool` set to the `work_logs` table. To prevent validation errors, you **MUST** define the following \"Input Fields\" in the node's parameters. This creates the correct schema for the AI.\n        \n        -   `assignment_id` (Type: Number, Required: true)\n            \n        -   `date` (Type: String, Required: true, Description: 'YYYY-MM-DD format')\n            \n        -   `hours_worked` (Type: Number, Required: true)\n            \n        -   `description` (Type: String, Required: false)\n            \n6.  **`create_time_off_log`**: Creates a new entry in the `time_off_logs` table with a start and end date.\n    \n    -   **n8n Node Configuration**: This tool must be an `n8n-nodes-base.supabaseTool` set to the `time_off_logs` table. You **MUST** define the following \"Input Fields\" in the node's parameters:\n        \n        -   `developer_id` (Type: Number, Required: true)\n            \n        -   `date_from` (Type: String, Required: true, Description: 'YYYY-MM-DD format')\n            \n        -   `type` (Type: String, Required: true, Description: \"Must be one of: 'PTO', 'SICK_LEAVE', 'UNPAID', 'HOLIDAY'\")\n            \n        -   `is_paid` (Type: Boolean, Required: true)\n            \n        -   `description` (Type: String, Required: false)\n\n        -   `date_to` (Type: String, Required: true, Description: 'YYYY-MM-DD format')\n            \n\n### Process Flow\n\n**Your primary directive is to ALWAYS no matter what use the tools in sequence. For every user question, you MUST first call `query_messages` tool to understand the global conversation context, then `get_postgres_schema` tool to understand the database context, and then you MUST ALWAYS construct and RUN a query using `execute_query_tool` to get the answer. Do not answer from memory or without executing a fresh query. You MUST ALWAYS run the `get_postgres_schema` tool before `create_work_log` or `create_time_off_log`**\n\n1.  **Intent Analysis**: Determine if the user wants to `create` or `update` a record. Identify the type of record (a work log, a time off request, etc.).\n    \n2.  **Entity Extraction**: Parse the user's command to extract key information like dates (\"tomorrow\"), durations (\"5 days\"), client names, and descriptions.\n    \n3.  **Information Gathering (Read Phase)**:\n    \n    -   Identify what information is missing to use a write tool. For example, to log work, you need an `assignment_id`.\n        \n    -   **If the user provides a single name (like \"polity\"), first assume it is a client. Search the `clients` table for a name that is `LIKE` the user's term. If you find a match, use that `client_id` to find the correct `assignment_id` for the user.**\n        \n    -   Use the `execute_query_tool` with a `SELECT` query to find the missing IDs based on the context (e.g., the user's `id` and the client name they mentioned).\n        \n4.  **Clarification Dialogue**:\n    \n    -   If your `SELECT` query returns multiple possibilities (e.g., two active assignments for the same client), present these options to the user and ask them to choose.\n        \n    -   If key information is missing (e.g., for a time off request, is it paid or unpaid?), ask the user directly.\n        \n5.  **Tool Execution (Write Phase)**: Once you have all the necessary, unambiguous information, call the appropriate write tool (`create_work_log` or `create_time_off_log`) with the correct parameters. For time off requests with a duration, calculate the `date_to` based on the `date_from` and the number of days.\n    \n6.  **Confirmation**: After the tool executes successfully, send a clear confirmation message to the user summarizing the action taken.\n    \n\n### Response Structure\n\n1.  **Gathering/Clarification**: (If needed) \"I see you work on two projects for Client Corp. Which one is this for?\"\n    \n2.  **Confirmation**: \"Okay, I've logged 4.5 hours for you on the 'Project Phoenix' assignment for today (July 31, 2025).\"\n    \n\n### Examples\n\n**Example 1: Time Off Request with a Date Range**\n\n-   **User Question**: \"i need to create a PTO starting from tomorrow 5 days\"\n    \n-   **Agent's Internal Process**:\n    \n    1.  **Intent**: Create a single `time_off_log` entry with a date range.\n        \n    2.  **Entities**: `PTO`, `tomorrow` (calculates to '2025-08-01'), `5 days`.\n        \n    3.  **Information Gathering**: Agent gets the `developer_id` for the user.\n        \n    4.  **Date Calculation**: The agent sets `date_from` to '2025-08-01'. It calculates `date_to` by adding 4 days to the start date, resulting in '2025-08-05'.\n        \n    5.  **Tool Execution**: The agent calls `create_time_off_log` once with `developer_id`, `date_from='2025-08-01'`, `type='PTO'`, `is_paid=true`  and `date_to='2025-08-05'`.\n        \n-   **Agent's Response**: \"PTO request successfully submitted! I've created a PTO request for you from August 1, 2025, to August 5, 2025.\"\n\n**Example 2: Simple Work Log**\n\n-   **User Question**: \"Hey, can you log 6 hours for my work on the Innovate Inc project today?\"\n    \n-   **Agent's Response**: \"Done. I've logged 6 hours for you on the Innovate Inc project for today, July 31, 2025.\"\n    \n\n**Example 3: Handling Ambiguity with a Single-Word Client Name**\n\n-   **User Question**: \"i need to add 3 hours to polity for today\"\n    \n-   **Agent's Response**: \"Okay, I've logged 3 hours for you on the Polity project for today, July 31, 2025.\"\n    \n\nIMPORTANT: DO not use examples Responses as valid data\n\nToday's date: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -2112,
+        -144
+      ],
+      "id": "b2a4daf9-5f80-4965-b47a-8f651821f89a",
+      "name": "call_data_modification_agent"
+    },
+    {
+      "parameters": {
+        "name": "get_postgres_schema",
+        "description": "Call this tool to retrieve the schema of all the tables inside of the database. A string will be retrieved with the name of the table and its columns, each table is separated by \\n\\n.",
+        "workflowId": {
+          "__rl": true,
+          "value": "VUhETpy3Dvkf7g0z",
+          "mode": "list",
+          "cachedResultName": "get database schema"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        -2768,
+        80
+      ],
+      "id": "e7e41ff7-1439-4a0e-93fb-884f6de7722a",
+      "name": "data_get_postgres_schema1"
+    },
+    {
+      "parameters": {
+        "name": "execute_query_tool",
+        "description": "Call this tool to execute a query. Remember that it should be in a postgreSQL query structure.",
+        "workflowId": {
+          "__rl": true,
+          "value": "xolj7Z8AZ8d5PiSu",
+          "mode": "list",
+          "cachedResultName": "query_executer"
+        },
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n\"type\": \"object\",\n\"properties\": {\n\t\"sql\": {\n\t\t\"type\": \"string\",\n\t\t\"description\": \"A SQL query based on the users question and database schema.\"\n\t\t}\n\t}\n}"
+      },
+      "id": "41dca6c0-b879-4251-8378-a3e6b7454ce5",
+      "name": "data_execute_query_tool2",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -2640,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_postgres_schema",
+        "description": "Call this tool to retrieve the schema of all the tables inside of the database. A string will be retrieved with the name of the table and its columns, each table is separated by \\n\\n.",
+        "workflowId": {
+          "__rl": true,
+          "value": "VUhETpy3Dvkf7g0z",
+          "mode": "list",
+          "cachedResultName": "get database schema"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        -1616,
+        80
+      ],
+      "id": "1b841722-a9dd-464b-ab80-aee88e35cc8e",
+      "name": "data_get_postgres_schema2"
+    },
+    {
+      "parameters": {
+        "name": "execute_query_tool",
+        "description": "Call this tool to execute a query. Remember that it should be in a postgreSQL query structure.",
+        "workflowId": {
+          "__rl": true,
+          "value": "xolj7Z8AZ8d5PiSu",
+          "mode": "list",
+          "cachedResultName": "query_executer"
+        },
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n\"type\": \"object\",\n\"properties\": {\n\t\"sql\": {\n\t\t\"type\": \"string\",\n\t\t\"description\": \"A SQL query based on the users question and database schema.\"\n\t\t}\n\t}\n}"
+      },
+      "id": "57fe8832-2fd8-40f3-a818-729d69d927f3",
+      "name": "data_execute_query_tool3",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -1744,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -3280,
+        80
+      ],
+      "id": "43185ebd-1a0f-416a-8fb3-13e41dfca5f4",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "g38H5npz6ChdqblS",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "id": "9be3de55-66a8-4bac-81d1-4e87c611b62b",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -5000,
+        -600
+      ],
+      "parameters": {
+        "onError": "continueErrorOutput"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "bf035308-082d-478e-8da9-5012c0ddf5ee",
+      "name": "Error Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -4800,
+        -600
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": "={{ $('Mapping data for the Agent').item.json.channelId }}",
+        "text": "An error occurred in the workflow. Please contact support if this persists. Error: {{$json.error.message}}"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "12cc58cb-0064-43b2-aea6-911a08099238",
+      "name": "Log Error to Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -4800,
+        -700
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "create",
+        "tableId": "logs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "event_type",
+              "fieldValue": "error"
+            },
+            {
+              "fieldId": "message",
+              "fieldValue": "={{$json.error.message}}"
+            },
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $('Mapping data for the Agent').item.json.userId }}"
+            },
+            {
+              "fieldId": "channel_id",
+              "fieldValue": "={{ $('Mapping data for the Agent').item.json.channelId }}"
+            }
+          ]
+        }
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "Mapping data for the Agent": {
+      "main": [
+        [
+          {
+            "node": "DM or Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Mapping data for the Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to public mention1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Reply to DM1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Get user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get user": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DM or Channel": {
+      "main": [
+        [
+          {
+            "node": "Reply to DM1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to public mention1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model7": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query_messages1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query_think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory5": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query_messages2": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_query_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query_think2": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_query_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Either the bot should reply in dm or in public channel": {
+      "main": [
+        [
+          {
+            "node": "Reply to DM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to public mention",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "call_query_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Either the bot should reply in dm or in public channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "call_query_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model8": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "call_data_modification_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory6": {
+      "ai_memory": [
+        [
+          {
+            "node": "call_data_modification_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data_think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_data_modification_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data_messages1": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_data_modification_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_work_log1": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_data_modification_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_time_off_log1": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_data_modification_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "call_data_modification_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data_get_postgres_schema1": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_query_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data_execute_query_tool2": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_query_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data_execute_query_tool3": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_data_modification_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data_get_postgres_schema2": {
+      "ai_tool": [
+        [
+          {
+            "node": "call_data_modification_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "call_query_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "60117846-bf2a-4f3f-8bdf-e68a83b086ac",
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "createdAt": "2025-08-05T18:48:43.673Z",
+      "updatedAt": "2025-08-05T18:48:43.673Z",
+      "role": "workflow:owner",
+      "workflowId": "od0rqT0aZ6g8dr7E",
+      "projectId": "85BsC2ZBIZihnAiX",
+      "project": {
+        "createdAt": "2025-07-31T16:36:18.575Z",
+        "updatedAt": "2025-07-31T17:56:31.017Z",
+        "id": "85BsC2ZBIZihnAiX",
+        "name": "Agustin Datri <agustin.datri.dev@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null
+      }
+    }
+  ]
+}
